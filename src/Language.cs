@@ -254,7 +254,7 @@ RPM   +6 星晶|RPM   +6 gems|RPM   +6 結晶
 恢复最近导出的存档？|Restore last export?|前回の書き出しを復元しますか？
 当前进度会先备份到存档文件夹。|Current progress will be backed up first.|現在の進行状況を先にバックアップします
 确认恢复|Restore|復元する
-星旋    /    STARSPIN     1.1|STARSPIN     1.1|スター・スピン     1.1
+星旋    /    STARSPIN     v1.0.0|STARSPIN     v1.0.0|スター・スピン     v1.0.0
 按住旋臂绕圈，松手甩出。轻点加速，空格连拨。|Drag and flick. Tap to speed up. Hold Space to repeat.|円を描いて弾く。タップで加速、スペース長押しで連続
 只有旋臂扫过金币门才得金币，反向旋转同样有效。|Cross gates in either direction to earn coins.|ゲート通過でコイン獲得。逆回転も有効
 用金币改装，用星晶升级技能。按 E 释放涡轮。|Spend coins on parts and gems on skills. E for turbo.|コインで改造、結晶でスキル強化。E でターボ
