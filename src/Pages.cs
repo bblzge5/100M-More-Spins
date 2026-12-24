@@ -167,7 +167,7 @@ partial class PanelArt {
             T("当前进度会先备份到存档文件夹。",270,405,17,sub);
             Button(7,"取消",42,532,205,54,sub);Button(54,"确认恢复",290,532,205,54,gold);return;
         }
-        T(L.Name+"    v1.0.0",26,189,22,cyan,-1);Button(602,L.Pick("保存并返回主界面","Save & return to menu","保存してメニューへ"),25,780,490,52,sub);
+        T(L.Name+"    v1.0.1",26,189,22,cyan,-1);Button(602,L.Pick("保存并返回主界面","Save & return to menu","保存してメニューへ"),25,780,490,52,sub);
         string[] how={"按住旋臂绕圈，松手甩出。轻点加速，空格连拨。","只有旋臂扫过金币门才得金币，反向旋转同样有效。","用金币改装，用星晶升级技能。按 E 释放涡轮。","解锁自动拨动后，离线可获其基础产出的 65%。","每 10 秒及退出时自动存档。按 Esc 回到陀螺。"};
         for(int i=0;i<how.Length;i++)T(how[i],26,236+i*38,16,sub,-1,false,false,488);
         Button(51,L.Pick("语言与画面设置  /  Settings","Language & graphics","言語と画面設定"),25,455,490,55,violet);

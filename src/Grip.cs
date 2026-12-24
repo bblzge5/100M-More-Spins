@@ -10,9 +10,10 @@ public sealed class Grip {
     readonly double down;
     readonly Game game;
     readonly int oldDir;
-    readonly double oldSpin;
+    double oldSpin;
+    bool finished;
     double angle,lastMotion,arc,previous,clock,paidArc;
-    bool anchored,moved,picked,hasMovedArm;
+    bool anchored,moved,hasMovedArm;
     double offset;
     struct Sample { public double t,a; }
     readonly Sample[] samples=new Sample[128];
@@ -21,10 +22,9 @@ public sealed class Grip {
     public bool Tap(double now){return !moved&&now-down<.30;}
     public Grip(Game owner,PointF p,double now){
         game=owner;origin=p;down=previous=clock=lastMotion=now;
-        oldDir=game.dir;oldSpin=game.s.spin;
+        oldDir=game.dir;
         anchored=Polar(p,out angle);
-        if(anchored)Pick(p,angle);
-        game.grabbed=true;game.s.spin=0;game.handRPM=0;game.handAge=0;
+        // A press remains a possible tap. Free rotation continues until a real drag.
         Remember(now);
     }
     static bool Polar(PointF p,out double result){
@@ -48,7 +48,6 @@ public sealed class Grip {
         double d=Nearest(a);
         offset=a-game.s.phase;
         if(dx*dx+dy*dy<42*42||Math.Abs(d)>=24)offset-=d;
-        picked=true;
     }
     void Remember(double now){
         samples[n%128]=new Sample{t=now,a=arc};n++;
@@ -72,17 +71,23 @@ public sealed class Grip {
         return (arc-basePoint.a)/(6*Math.Max(.016,lastMotion-basePoint.t))*decay;
     }
     public void Move(PointF p,double now){
-        if(!game.grabbed)return;
+        if(finished)return;
         double a;
         bool outside=Polar(p,out a);
         double dx=p.X-origin.X,dy=p.Y-origin.Y;
-        if(!moved&&dx*dx+dy*dy<16)return;
-        moved=true;
+        if(!moved){
+            if(!outside||dx*dx+dy*dy<36)return;
+            if(!anchored){angle=a;anchored=true;n=0;Remember(now);return;}
+            if(Math.Abs(Wrap(a-angle))<3)return;
+            moved=true;
+            oldSpin=game.s.spin;
+            Pick(origin,angle);
+            game.grabbed=true;game.s.spin=0;game.handRPM=0;game.handAge=0;
+        }
         if(!outside){
             anchored=false;n=0;game.handRPM=0;
             return;
         }
-        if(!picked)Pick(p,a);
         game.s.phase=Wrap(a-offset);
         if(!anchored){
             angle=a;previous=lastMotion=clock=now;anchored=true;Remember(now);return;
@@ -113,27 +118,36 @@ public sealed class Grip {
         game.Sweep(game.s.phase-delta,delta,turns,1,true);
     }
     public void End(PointF p,double now,bool buySocket){
-        if(!game.grabbed)return;
-        Move(p,now);game.grabbed=false;
-        if(Tap(now)){
-            game.dir=oldDir;
-            game.s.spin=Math.Max(0,oldSpin-game.Drag*(now-down));
-            if(buySocket)game.Buy(0,1);else game.Kick(Game.TapForce,game.dir);
+        if(finished)return;
+        Move(p,now);finished=true;
+        if(!moved){
+            if(Tap(now)){
+                if(buySocket)game.Buy(0,1);else game.Kick(Game.TapForce,game.dir);
+            }
             return;
         }
+        game.grabbed=false;
         double v=anchored?Velocity(now):0;
-        if(Math.Abs(v)<2){game.s.spin=0;return;}
+        if(Math.Abs(v)<2){
+            game.s.spin=now-lastMotion<stop&&Math.Abs(arc)<12?oldSpin:0;
+            if(game.s.spin>0)game.dir=oldDir;
+            return;
+        }
         game.dir=v<0?-1:1;
         // A single starting flick is around 100 RPM. Better parts raise the launch speed.
         double rpm=Math.Abs(v);
         if(rpm>100)rpm=100+24*(1-Math.Exp(-(rpm-100)/55));
         double launch=rpm/122;
-        if(game.dir==oldDir&&now-down<.35)launch+=oldSpin*.72*Math.Min(1,rpm/90);
+        if(game.dir==oldDir&&now-down<.35)launch+=oldSpin;
         game.s.spin=launch;
         game.ClampHand();
         game.Check();
     }
     public void Cancel(){
-        game.grabbed=false;game.handRPM=0;game.s.spin=0;
+        if(finished)return;
+        finished=true;
+        if(!moved)return;
+        game.grabbed=false;game.handRPM=0;
+        game.s.spin=oldSpin;game.dir=oldDir;game.ClampHand();
     }
 }

@@ -5,7 +5,26 @@ class MotionChecks {
     static PointF Point(double deg){return new PointF((float)(270+115*Math.Cos(deg*Math.PI/180)),(float)(398+115*Math.Sin(deg*Math.PI/180)));}
     static bool Close(double a,double b){return Math.Abs(Math.IEEERemainder(a-b,360))<.02;}
     public static void Main(){
-        Game g=new Game();g.s.phase=0;
+        Game g=new Game();g.s.phase=-20;g.s.spin=1;
+        Grip tap=new Grip(g,Point(-20),0);
+        Test(!g.grabbed&&g.Speed>=121,"mouse down preserves momentum");
+        g.Step(.06);
+        Test(g.s.phase>0&&g.strikes[0]==1,"continues crossing gates while pressed");
+        double before=g.Speed.Small;
+        tap.End(Point(-18),.06,false);
+        Test(g.Speed.Small>before&&g.dir==1,"tap with jitter accelerates");
+        tap=new Grip(g,Point(0),.07);g.Step(.05);tap.End(Point(0),.12,false);
+        Test(g.Speed>150,"cooldown tap keeps inertia");
+        tap=new Grip(g,Point(0),.2);g.Step(.45);before=g.Speed.Small;tap.End(Point(0),.65,false);
+        Test(before>0&&Math.Abs(g.Speed.Small-before)<.001,"long stationary click coasts");
+        g.dir=-1;tap=new Grip(g,Point(0),.7);g.Step(.02);tap.Cancel();
+        Test(g.Speed>0&&g.dir==-1,"lost capture does not brake a tap");
+        tap=new Grip(g,Point(0),.8);tap.End(Point(0),.84,false);
+        Test(g.dir==-1&&g.Speed>before,"reverse tap keeps direction");
+        g=new Game();g.s.spin=1.8;g.s.phase=0;
+        tap=new Grip(g,Point(0),0);tap.End(Point(5),.07,false);
+        Test(g.Speed>=215&&g.Speed<=g.Limit,"short same-direction flick preserves speed");
+        g=new Game();g.s.phase=0;
         var hand=new Grip(g,Point(0),0);
         g.Step(.4);Test(g.s.taps==0&&Close(g.s.phase,0),"stationary press no kick");
         for(int i=1;i<=32;i++){
